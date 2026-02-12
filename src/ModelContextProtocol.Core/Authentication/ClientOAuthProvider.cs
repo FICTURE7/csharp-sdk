@@ -786,12 +786,13 @@ internal sealed partial class ClientOAuthProvider : McpHttpClient
                     break;
                 }
             }
-
-            if (metadata is null)
-            {
-                throw new McpException($"Failed to find protected resource metadata at a well-known location for {_serverUrl}");
-            }
         }
+
+        metadata ??= new ProtectedResourceMetadata
+        {
+            AuthorizationServers = [new Uri(_serverUrl, "/")],
+            Resource = _serverUrl
+        };
 
         // The WWW-Authenticate header parameter should be preferred over using the scopes_supported metadata property.
         // https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#protected-resource-metadata-discovery-requirements
